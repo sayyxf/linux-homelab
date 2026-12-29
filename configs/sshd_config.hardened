@@ -1,0 +1,58 @@
+# ==============================================================================
+# Hardened OpenSSH Drop-in Configuration (Reference Template)
+# Destination on Ubuntu/Debian: /etc/ssh/sshd_config.d/99-hardening.conf
+#
+# BEFORE APPLYING:
+#   1. Confirm you have a non-root sudo user with working SSH KEY authentication.
+#   2. Validate syntax first:   sudo sshd -t
+#   3. Keep your CURRENT SSH session open while testing a NEW login window!
+# ==============================================================================
+
+# Optional: change default SSH port (update your UFW rules BEFORE reloading!)
+# Port 2222
+
+# Use only the modern SSH protocol and limit IPv4/IPv6 if desired
+Protocol 2
+# AddressFamily inet
+
+# --- Authentication ---
+# Disable direct root SSH logins completely
+PermitRootLogin no
+
+# Require SSH public-key authentication; disable password & interactive logins
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+
+# Restrict login attempts and auth timeout to slow brute-force attacks
+MaxAuthTries 3
+LoginGraceTime 30s
+MaxSessions 5
+
+# Optional: explicitly allowlist who can log in via SSH (replace with your user!)
+# AllowUsers labadmin
+
+# --- Forwarding & Attack Surface ---
+X11Forwarding no
+AllowAgentForwarding no
+AllowTcpForwarding no
+PermitTunnel no
+GatewayPorts no
+PermitUserEnvironment no
+
+# --- Session Keepalive / Idle Timeout ---
+ClientAliveInterval 300
+ClientAliveCountMax 2
+
+# --- Logging & Auditing ---
+LogLevel VERBOSE
+SyslogFacility AUTH
+
+# --- Legal Banner (optional) ---
+# Banner /etc/issue.net
+
+# --- Strong Modern Cryptography (OpenSSH 8.x+) ---
+KexAlgorithms curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512
+Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com
+MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com

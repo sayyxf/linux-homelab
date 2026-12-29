@@ -1,0 +1,36 @@
+# ==============================================================================
+# Fail2ban Local Jail Configuration (Reference Template)
+# Destination on Ubuntu/Debian: /etc/fail2ban/jail.local
+#
+# Never edit /etc/fail2ban/jail.conf directly — package updates overwrite it.
+# Validate after editing:
+#   sudo fail2ban-client -t
+#   sudo systemctl reload fail2ban
+#   sudo fail2ban-client status sshd
+# ==============================================================================
+
+[DEFAULT]
+# Never ban localhost or your own management subnet (adjust to your lab CIDR)
+ignoreip = 127.0.0.1/8 ::1
+
+# Default ban policy
+bantime  = 1h
+findtime = 10m
+maxretry = 5
+
+# Progressive ban multiplier for repeat offenders (Fail2ban 0.11+)
+bantime.increment = true
+bantime.factor    = 2
+bantime.maxtime   = 24h
+
+# Match default firewall on Ubuntu
+banaction = ufw
+
+[sshd]
+enabled  = true
+port     = ssh
+mode     = aggressive
+backend  = systemd
+maxretry = 4
+findtime = 10m
+bantime  = 1h

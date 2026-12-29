@@ -1,0 +1,30 @@
+name: Lint Shell Scripts
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  shellcheck:
+    name: Syntax & ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check bash syntax
+        run: bash -n scripts/*.sh
+
+      - name: Run ShellCheck
+        uses: ludeeus/action-shellcheck@master
+        with:
+          scandir: './scripts'
+          severity: warning
+
+      - name: Smoke-test log parser with sample log
+        run: |
+          chmod +x scripts/*.sh
+          ./scripts/parse_auth_logs.sh examples/sample_auth.log
+          ./scripts/setup_ufw.sh --dry-run
